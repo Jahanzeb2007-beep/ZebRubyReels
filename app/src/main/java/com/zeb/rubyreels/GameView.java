@@ -25,7 +25,7 @@ public class GameView extends View {
   final String uid, uname;
   long coins, won, stake, started = SystemClock.elapsedRealtime(), spinAt = -1, popAt;
   int chip, panel, stopped;                 // panel: 1 winners, 2 rules, 3 settings
-  boolean sfx, bgm, buzz, resumed = true;
+  boolean sfx, bgm, buzz, noRuby, resumed = true;
   final int[][] strip = new int[3][40];
   final List<Object[]> ranks = new ArrayList<>();
   float s, ox, oy;
@@ -91,7 +91,8 @@ public class GameView extends View {
 
   void startSpin() {
     if (spinAt >= 0) return;
-    if (coins < CHIP[chip]) { while (chip > 0 && coins < CHIP[chip]) chip--; if (coins < CHIP[chip]) coins = 1000000; }
+    if (coins < CHIP[chip]) { while (chip > 0 && coins < CHIP[chip]) chip--; if (coins < CHIP[chip]) { noRuby = true; play(sLose); return; } }
+    noRuby = false;
     stake = CHIP[chip]; coins -= stake;
     int hit = spin(day());
     int[] out = new int[3];
@@ -159,7 +160,7 @@ public class GameView extends View {
     rect(c, 430, 1975, 730, 2068, 20, 0xff3a0610);
     text(c, "BET " + money(CHIP[chip]), 580, 2022, 54, 0xffffe29a);
     text(c, money(coins), 605, 290, 66, 0xffffe29a); image(c, sym[4], 430, 290, 70, 70);
-    String msg = spinAt >= 0 ? "Good luck!" : won > 0 ? "WIN +" + money(won) : stake > 0 ? "Try again" : "Press SPIN";
+    String msg = noRuby ? "Not enough Ruby" : spinAt >= 0 ? "Good luck!" : won > 0 ? "WIN +" + money(won) : stake > 0 ? "Try again" : "Press SPIN";
     text(c, msg, 580, 1815, 64, 0xff5a0814);
     if (spinAt < 0 && won > 0) { glow(c, 580, 1288, 420, ((int) (50 + 40 * Math.sin(now / 90.0)) << 24) | 0xffd040); confetti(c, now, 1159); }
     float shine = now % 2400 / 1200f;
@@ -208,8 +209,6 @@ public class GameView extends View {
       text(c, String.format(Locale.US, "%.2f%%", ch / 100f), 900, y, 46, -1);
     }
     text(c, String.format(Locale.US, "Any win: %.2f%%", total / 100f), 580, 2040, 44, gold);
-    text(c, "Below 10K you get 1,000,000 free Ruby", 580, 2130, 38, -1);
-    text(c, "Ruby is a game reward with no cash value", 580, 2200, 38, -1);
   }
 
   void drawWinners(Canvas c, long now) {
